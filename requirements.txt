@@ -1,3 +1,4 @@
 pypdf
 pdfplumber
 tiktoken
+openpyxl
