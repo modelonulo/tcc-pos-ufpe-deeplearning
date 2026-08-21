@@ -5,7 +5,7 @@ a partir de uma pasta de PDFs.
 
 Uso (a partir da raiz do projeto):
     pip install pypdf pdfplumber tiktoken
-    python scripts/gerar_manifest.py data/raw/corpus
+    python scripts/gerar_manifest.py data/corpus
 
 Campos automáticos: arquivo, paginas, tabelas, tokens_estimados,
 tamanho_bytes, sha256, modificado_em
@@ -56,7 +56,7 @@ def table_and_token_counts(path: Path) -> tuple[int | str, int | str]:
 
 
 def main() -> None:
-    folder = Path(sys.argv[1] if len(sys.argv) > 1 else "data/raw/corpus")
+    folder = Path(sys.argv[1] if len(sys.argv) > 1 else "data/corpus")
     pdfs = sorted(folder.glob("*.pdf"), key=lambda p: p.name.lower())
     if not pdfs:
         sys.exit(f"Nenhum PDF encontrado em: {folder.resolve()}")

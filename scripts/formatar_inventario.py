@@ -146,7 +146,7 @@ LARGURAS = {  # por nome de coluna
 
 
 def main() -> None:
-    csv_path = Path(sys.argv[1] if len(sys.argv) > 1 else "data/raw/corpus/inventario_tabelas.csv")
+    csv_path = Path(sys.argv[1] if len(sys.argv) > 1 else "data/corpus/inventario_tabelas.csv")
     if not csv_path.exists():
         sys.exit(f"Nao encontrei: {csv_path.resolve()}")
 

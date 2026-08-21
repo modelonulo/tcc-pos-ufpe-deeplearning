@@ -31,7 +31,7 @@ def amostra(linha: list) -> str:
 
 
 def main() -> None:
-    folder = Path(sys.argv[1] if len(sys.argv) > 1 else "data/raw/corpus")
+    folder = Path(sys.argv[1] if len(sys.argv) > 1 else "data/corpus")
     pdfs = sorted(folder.glob("*.pdf"), key=lambda p: p.name.lower())
     if not pdfs:
         sys.exit(f"Nenhum PDF encontrado em: {folder.resolve()}")

@@ -2,3 +2,6 @@ pypdf
 pdfplumber
 tiktoken
 openpyxl
+docling
+
+
