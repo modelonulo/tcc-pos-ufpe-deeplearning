@@ -1,5 +1,5 @@
 """
-Amostragem estratificada — recebe os dados colados direto no código.
+Amostragem estratificadarecebe os dados colados direto no código.
 Rodar: python scripts/amostrar_tabelas.py
 """
 
@@ -8,7 +8,6 @@ from pathlib import Path
 
 import pandas as pd
 
-# ---------- cole aqui os dados (linha e complexidade) ----------
 DADOS = """
 linha   complexidade
 0   complexa
