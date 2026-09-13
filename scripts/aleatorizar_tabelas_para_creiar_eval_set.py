@@ -1,133 +1,119 @@
-"""
-Amostragem estratificadarecebe os dados colados direto no código.
-Rodar: python scripts/amostrar_tabelas.py
+"""Cria uma amostra estratificada das tabelas revisadas por complexidade.
+
+Rodar:
+    python scripts/aleatorizar_tabelas_para_creiar_eval_set.py
 """
 
-from io import StringIO
+import argparse
+import csv
+import random
+from collections import Counter
 from pathlib import Path
 
-import pandas as pd
+from openpyxl import load_workbook
 
-DADOS = """
-linha   complexidade
-0   complexa
-25  complexa
-26  complexa
-27  média
-28  média
-29  simples
-30  média
-31  complexa
-32  simples
-33  complexa
-34  complexa
-35  complexa
-36  complexa
-37  complexa
-38  complexa
-39  complexa
-40  complexa
-41  complexa
-42  complexa
-43  complexa
-44  complexa
-45  complexa
-46  complexa
-47  complexa
-48  complexa
-49  simples
-50  complexa
-51  complexa
-52  complexa
-53  complexa
-54  complexa
-55  complexa
-56  complexa
-57  complexa
-58  complexa
-59  simples
-60  complexa
-61  complexa
-62  complexa
-63  complexa
-64  simples
-65  simples
-66  simples
-67  simples
-68  simples
-69  simples
-70  simples
-71  simples
-72  simples
-73  complexa
-74  simples
-75  média
-76  simples
-77  simples
-78  simples
-79  média
-80  média
-81  média
-82  complexa
-83  média
-84  média
-85  média
-86  média
-87  média
-88  média
-89  simples
-90  simples
-91  complexa
-92  complexa
-93  simples
-"""
 
+RAIZ_PROJETO = Path(__file__).resolve().parent.parent
+ENTRADA_PADRAO = RAIZ_PROJETO / "data/corpus/inventario_tabelas_revisao.xlsx"
+SAIDA_PADRAO = RAIZ_PROJETO / "eval_set/amostragem.csv"
+ABA = "inventario"
+COLUNAS = ["tabela_id", "arquivo", "pagina", "complexidade"]
 N_POR_ESTRATO = 12
 SEMENTE = 42
-SAIDA = Path("eval_set") / "amostragem.csv"
-# ---------------------------------------------------------------
 
-df = pd.read_csv(StringIO(DADOS.strip()), sep=r"\s+")
-df["complexidade"] = df["complexidade"].astype(str).str.strip().str.lower()
 
-print("=" * 50)
-print("DISTRIBUIÇÃO RECEBIDA")
-print("=" * 50)
+def ler_tabelas(caminho: Path) -> list[dict]:
+    """Lê somente linhas cuja complexidade esteja preenchida."""
+    if not caminho.exists():
+        raise FileNotFoundError(f"Não encontrei a planilha: {caminho}")
 
-dist = df["complexidade"].value_counts()
-print(dist.to_string())
-print(f"\nTotal: {len(df)} tabelas")
+    workbook = load_workbook(caminho, read_only=True, data_only=True)
+    if ABA not in workbook.sheetnames:
+        raise ValueError(f"A aba '{ABA}' não existe em {caminho}")
 
-for estrato, total in dist.items():
-    if total < N_POR_ESTRATO:
+    linhas = workbook[ABA].iter_rows(values_only=True)
+    cabecalho = next(linhas, None)
+    if not cabecalho:
+        raise ValueError(f"A aba '{ABA}' está vazia")
+
+    indices = {nome: i for i, nome in enumerate(cabecalho)}
+    ausentes = [nome for nome in COLUNAS if nome not in indices]
+    if ausentes:
+        raise ValueError(f"Colunas ausentes na aba '{ABA}': {', '.join(ausentes)}")
+
+    tabelas = []
+    for linha in linhas:
+        complexidade = linha[indices["complexidade"]]
+        if complexidade is None or not str(complexidade).strip():
+            continue
+
+        tabela = {nome: linha[indices[nome]] for nome in COLUNAS}
+        tabela["complexidade"] = str(complexidade).strip().lower()
+        tabelas.append(tabela)
+
+    workbook.close()
+    return tabelas
+
+
+def sortear(tabelas: list[dict], quantidade: int, semente: int) -> list[dict]:
+    por_estrato: dict[str, list[dict]] = {}
+    for tabela in tabelas:
+        por_estrato.setdefault(tabela["complexidade"], []).append(tabela)
+
+    gerador = random.Random(semente)
+    amostra = []
+    for complexidade in sorted(por_estrato):
+        grupo = por_estrato[complexidade]
+        amostra.extend(gerador.sample(grupo, min(quantidade, len(grupo))))
+
+    return sorted(amostra, key=lambda item: (item["complexidade"], str(item["tabela_id"])))
+
+
+def salvar_csv(tabelas: list[dict], caminho: Path) -> None:
+    caminho.parent.mkdir(parents=True, exist_ok=True)
+    with caminho.open("w", encoding="utf-8-sig", newline="") as arquivo:
+        writer = csv.DictWriter(arquivo, fieldnames=COLUNAS)
+        writer.writeheader()
+        writer.writerows(tabelas)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--entrada", type=Path, default=ENTRADA_PADRAO)
+    parser.add_argument("--saida", type=Path, default=SAIDA_PADRAO)
+    parser.add_argument("--por-estrato", type=int, default=N_POR_ESTRATO)
+    parser.add_argument("--semente", type=int, default=SEMENTE)
+    args = parser.parse_args()
+
+    tabelas = ler_tabelas(args.entrada)
+    distribuicao = Counter(tabela["complexidade"] for tabela in tabelas)
+
+    print("=" * 50)
+    print("DISTRIBUIÇÃO DA ABA INVENTARIO")
+    print("=" * 50)
+    for estrato, total in sorted(distribuicao.items()):
+        print(f"{estrato}: {total}")
+        if total < args.por_estrato:
+            print(
+                f"[ALERTA] '{estrato}': {total} tabelas "
+                f"(pedido: {args.por_estrato}). Usando todas."
+            )
+    print(f"\nTotal com complexidade preenchida: {len(tabelas)}")
+
+    amostra = sortear(tabelas, args.por_estrato, args.semente)
+    salvar_csv(amostra, args.saida)
+
+    print("\n" + "=" * 50)
+    print(f"AMOSTRA SORTEADA (semente={args.semente})")
+    print("=" * 50)
+    for tabela in amostra:
         print(
-            f"[ALERTA] '{estrato}': {total} tabelas "
-            f"(pedido: {N_POR_ESTRATO}). Usando todas."
+            f"{tabela['complexidade']:<10} | {tabela['tabela_id']} | "
+            f"{tabela['arquivo']} | página {tabela['pagina']}"
         )
+    print(f"\nTotal sorteado: {len(amostra)}")
+    print(f"Salvo em: {args.saida}")
 
-amostras = [
-    grupo.sample(
-        n=min(N_POR_ESTRATO, len(grupo)),
-        random_state=SEMENTE,
-    )
-    for _, grupo in df.groupby("complexidade")
-]
 
-amostra = (
-    pd.concat(amostras)
-    .sort_values(["complexidade", "linha"])
-)
-
-print("\n" + "=" * 50)
-print(f"AMOSTRA SORTEADA (semente={SEMENTE})")
-print("=" * 50)
-print(amostra.to_string(index=False))
-
-print(f"\nTotal sorteado: {len(amostra)}")
-print("Linhas a usar:", sorted(amostra["linha"].tolist()))
-
-amostra["semente"] = SEMENTE
-SAIDA.parent.mkdir(parents=True, exist_ok=True)
-amostra.to_csv(SAIDA, index=False)
-
-print(f"\nSalvo em: {SAIDA}")
+if __name__ == "__main__":
+    main()
