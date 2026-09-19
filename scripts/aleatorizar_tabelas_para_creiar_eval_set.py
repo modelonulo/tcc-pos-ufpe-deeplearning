@@ -17,7 +17,14 @@ RAIZ_PROJETO = Path(__file__).resolve().parent.parent
 ENTRADA_PADRAO = RAIZ_PROJETO / "data/corpus/inventario_tabelas_revisao.xlsx"
 SAIDA_PADRAO = RAIZ_PROJETO / "eval_set/amostragem.csv"
 ABA = "inventario"
-COLUNAS = ["tabela_id", "arquivo", "pagina", "complexidade"]
+COLUNAS = [
+    "tabela_id",
+    "arquivo",
+    "pagina",
+    "continua_n_paginas",
+    "complexidade",
+    "titulo",
+]
 N_POR_ESTRATO = 12
 SEMENTE = 42
 

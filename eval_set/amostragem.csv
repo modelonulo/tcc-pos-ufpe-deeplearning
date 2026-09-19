@@ -1,37 +1,46 @@
-﻿tabela_id,arquivo,pagina,complexidade
-T1,NR04,6,complexa
-T11,NR15,15,complexa
-T12,NR15,16,complexa
-T13,NR15,16,complexa
-T14,NR15,17,complexa
-T19,NR15,19,complexa
-T2,NR04,31,complexa
-T20,NR15,19,complexa
-T21,NR15,20,complexa
-T23,NR15,20,complexa
-T24,NR15,21,complexa
-T70,NR07,30,complexa
-T4,NR13,13,média
-T5,NR13,17,média
-T52,NR15,111,média
-T56,NR16,3,média
-T57,NR16,4,média
-T58,NR16,7,média
-T62,NR16,10,média
-T63,NR16,12,média
-T64,NR16,15,média
-T65,NR16,17,média
-T66,NR07,8,média
-T67,NR07,13,média
-T26,NR15,33,simples
-T43,NR15,69,simples
-T44,NR15,71,simples
-T46,NR15,75,simples
-T47,NR15,76,simples
-T48,NR15,77,simples
-T53,NR16,2,simples
-T54,NR16,3,simples
-T55,NR16,3,simples
-T6,NR15,3,simples
-T68,NR07,24,simples
-T9,NR15,12,simples
+﻿tabela_id,arquivo,pagina,continua_n_paginas,complexidade,titulo
+T11,NR15,15,2.0,complexa,periodo de trabalho de 30min a 1h
+T12,NR15,16,1.0,complexa,periodo de trabalho de 1h a 1h30
+T13,NR15,16,1.0,complexa,periodo de trabalho de 1h30 a 2h
+T14,NR15,17,1.0,complexa,periodo de trabalho de 2h a 2h30
+T2,NR04,31,1.0,complexa,NR-04 Anexo II - Dimensionamento do SESMT
+T20,NR15,19,1.0,complexa,periodo de trabalho de 1h a 1h30
+T21,NR15,20,1.0,complexa,periodo de trabalho de 1h30 a 2h
+T23,NR15,20,2.0,complexa,periodo de trabalho de 2h30 a 3h
+T41,NR15,62,1.0,complexa,NR-15 - Diagnostico de doenca descompressiva e embolia gasosa
+T73,NR07,32.0,1.0,complexa,"Pressão de trabalho de 1,0 a 2,0 ATA - TABELA 3 - Período de trabalho de 1 hora a 1 hora e 30 minutos"
+T76,NR07,32.0,1.0,complexa,"Pressão de trabalho de 1,0 a 2,0 ATA - TABELA 6 - Período de trabalho de 2 horas e 30 minutos a 3 horas"
+T80,NR07,33.0,1.0,complexa,"Pressão de trabalho de 3,0 a 4,4 ATA - TABELA 10 - Período de trabalho de 30 minutos a 1 hora"
+T4,NR13,13,1.0,média,Tabela 1 - Categorização de vasos de pressão
+T5,NR13,17,1.0,média,Tabela 2 - Prazos máximos para as inspeções de segurança periódicas
+T52,NR15,111,1.0,média,GRAUS DE INSALUBRIDADE
+T56,NR16,3,2.0,média,QUADRO N.º 4
+T57,NR16,4,1.0,média,ATIVIDADES E OPERAÇÕES PERIGOSAS COM INFLAMÁVEIS
+T58,NR16,7,2.0,média,SEM TITULO
+T62,NR16,10,2.0,média,Embalagens compostas
+T63,NR16,12,2.0,média,SEM TITULO
+T64,NR16,15,2.0,média,QUADRO I
+T65,NR16,17,5.0,média,"ATIVIDADES E OPERAÇÕES PERIGOSAS COM RADIAÇÕES IONIZANTES OU SUBSTÂNCIAS 
+RADIOTIVAS  
+ 
+ATIVIDADES/ÁREAS DE RISCO"
+T67,NR07,13,2.0,média,NR-07 - Indicadores biologicos (IBE/SC)
+T7,NR15,6,2.0,média,quasro 1 limite de exposicao ocupacional ao calor
+T26,NR15,33,1.0,simples,
+T42,NR15,68,1.0,simples,NR-15 - Relacao das tabelas de tratamento
+T43,NR15,69,1.0,simples,"TRATAMENTO, COM OXIGÊNIO, DE DOENÇAS DESCOMPRESSIVAS 
+ DOR SOMENTE "
+T44,NR15,71,1.0,simples,"TRATAMENTO, COM OXIGÊNIO, DE DOENÇAS DESCOMPRESSIVAS  
+ SINTOMAS SÉRIOS"
+T46,NR15,75,1.0,simples,"TRATAMENTO, COM AR, DE DOENÇA DESCOMPRESSIVA 
+DOR SOMENTE TRATAMENTO A 30 METROS"
+T47,NR15,76,1.0,simples,"TRATAMENTO, COM AR, DE DOENÇA DESCOMPRESSIVA 
+DOR SOMENTE TRATAMENTO A 50 METROS "
+T49,NR15,78,1.0,simples,"TRATAMENTO, COM AR, DE DOENÇA DESCOMPRESSIVA 
+SINTOMAS SÉRIOS OU EMBOLIA GASOSA"
+T54,NR16,3,1.0,simples,QUADRO N.º 2
+T55,NR16,3,1.0,simples,QUADRO N.º 3
+T6,NR15,3,1.0,simples,LIMITES DE TOLERÂNCIA PARA RUÍDO CONTÍNUO OU INTERMITENTE
+T69,NR07,25,1.0,simples,"POEIRAS CONTENDO PARTÍCULAS INSOLÚVEIS OU POUCO SOLÚVEIS DE BAIXA 
+TOXICIDADE E NÃO CLASSIFICADAS DE OUTRA FORMA"
+T9,NR15,12,1.0,simples,
