@@ -1,0 +1,13 @@
+{
+  "tabela_id": "T12",
+  "arquivo": "NR15",
+  "paginas": [16],
+  "titulo_amostragem": "periodo de trabalho de 1h a 1h30",
+  "contexto_necessario": {
+    "titulo_tabela": "TABELA DE DESCOMPRESSÃO",
+    "escopo": "Período de trabalho de 1 h a 1 h 30 min",
+    "nota_rodape": "(*) A descompressão, tanto para o primeiro estágio quanto entre os estágios subsequentes, deve ocorrer a uma velocidade não superior a 0,4 kgf/cm² por minuto. (**) O tempo entre estágios não está incluído. (***) Para valores-limite de pressão de trabalho, deve-se usar a maior descompressão."
+  },
+  "extracao_validada": true,
+  "comentario": ""
+}
