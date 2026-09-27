@@ -1,0 +1,13 @@
+{
+  "tabela_id": "T20",
+  "arquivo": "NR15",
+  "paginas": [19],
+  "titulo_amostragem": "periodo de trabalho de 1h a 1h30",
+  "contexto_necessario": {
+    "titulo_tabela": "TABELA DE DESCOMPRESSÃO",
+    "escopo": "Período de trabalho de 1 a 1 ½ hora",
+    "nota_rodape": null
+  },
+  "extracao_validada": true,
+  "comentario": ""
+}

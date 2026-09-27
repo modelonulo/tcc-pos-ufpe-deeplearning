@@ -1,0 +1,13 @@
+{
+  "tabela_id": "T2",
+  "arquivo": "NR04",
+  "paginas": [31],
+  "titulo_amostragem": "NR-04 Anexo II - Dimensionamento do SESMT",
+  "contexto_necessario": {
+    "titulo_tabela": "DIMENSIONAMENTO DO SESMT",
+    "escopo": "NR-04 — Anexo II",
+    "nota_rodape": null
+  },
+  "extracao_validada": true,
+  "comentario": ""
+}
