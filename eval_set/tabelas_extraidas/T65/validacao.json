@@ -1,0 +1,13 @@
+{
+  "tabela_id": "T65",
+  "arquivo": "NR16",
+  "paginas": [17, 18, 19, 20, 21],
+  "titulo_amostragem": "ATIVIDADES E OPERAÇÕES PERIGOSAS COM RADIAÇÕES IONIZANTES OU SUBSTÂNCIAS RADIOTIVAS - ATIVIDADES/ÁREAS DE RISCO",
+  "contexto_necessario": {
+    "titulo_tabela": "ATIVIDADES E OPERAÇÕES PERIGOSAS COM RADIAÇÕES IONIZANTES OU SUBSTÂNCIAS RADIOTIVAS",
+    "escopo": "ATIVIDADES/ÁREAS DE RISCO",
+    "nota_rodape": null
+  },
+  "extracao_validada": false,
+  "comentario": "Tabela reconstruída a partir de cinco páginas. Foram unidas as células interrompidas pelas quebras de página e preservada a célula vazia de área de risco do item 4.2."
+}

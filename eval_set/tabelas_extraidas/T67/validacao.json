@@ -1,0 +1,13 @@
+{
+  "tabela_id": "T67",
+  "arquivo": "NR07",
+  "paginas": [13, 14],
+  "titulo_amostragem": "NR-07 - Indicadores biologicos (IBE/SC)",
+  "contexto_necessario": {
+    "titulo_tabela": "QUADRO 2 - Indicadores Biológicos de Exposição com Significado Clínico (IBE/SC)",
+    "escopo": null,
+    "nota_rodape": null
+  },
+  "extracao_validada": false,
+  "comentario": "O número CAS do flúor está vazio no documento. A sequência 'EPNE PNE' do segundo indicador de chumbo foi preservada como aparece no PDF."
+}
