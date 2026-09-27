@@ -1,0 +1,13 @@
+{
+  "tabela_id": "T80",
+  "arquivo": "NR07",
+  "paginas": [33],
+  "titulo_amostragem": "Pressão de trabalho de 3,0 a 4,4 ATA - TABELA 10 - Período de trabalho de 30 minutos a 1 hora",
+  "contexto_necessario": {
+    "titulo_tabela": "TABELA 10 - PERÍODO DE TRABALHO DE 30 MINUTOS A 1 HORA",
+    "escopo": "PRESSÃO DE TRABALHO DE 3,0 A 4,4 ATA",
+    "nota_rodape": null
+  },
+  "extracao_validada": false,
+  "comentario": "A última coluna não possui cabeçalho no documento e contém os identificadores Linha 46 a Linha 52."
+}

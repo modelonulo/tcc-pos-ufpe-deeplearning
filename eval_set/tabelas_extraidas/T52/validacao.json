@@ -1,0 +1,13 @@
+{
+  "tabela_id": "T52",
+  "arquivo": "NR15",
+  "paginas": [111, 112],
+  "titulo_amostragem": "GRAUS DE INSALUBRIDADE",
+  "contexto_necessario": {
+    "titulo_tabela": "GRAUS DE INSALUBRIDADE",
+    "escopo": null,
+    "nota_rodape": null
+  },
+  "extracao_validada": false,
+  "comentario": "A amostragem indicava somente a página 111, mas a última linha da tabela, referente ao Anexo 14, continua na página 112."
+}

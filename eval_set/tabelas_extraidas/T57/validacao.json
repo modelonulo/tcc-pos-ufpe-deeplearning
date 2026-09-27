@@ -1,0 +1,13 @@
+{
+  "tabela_id": "T57",
+  "arquivo": "NR16",
+  "paginas": [4, 5],
+  "titulo_amostragem": "ATIVIDADES E OPERAÇÕES PERIGOSAS COM INFLAMÁVEIS",
+  "contexto_necessario": {
+    "titulo_tabela": "ATIVIDADES E OPERAÇÕES PERIGOSAS COM INFLAMÁVEIS",
+    "escopo": "ANEXO 2",
+    "nota_rodape": null
+  },
+  "extracao_validada": false,
+  "comentario": "A amostragem indicava somente a página 4, mas a tabela continua na página 5. A identificação das linhas no documento salta de j para l, sem a letra k."
+}

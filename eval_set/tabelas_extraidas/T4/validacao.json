@@ -1,0 +1,13 @@
+{
+  "tabela_id": "T4",
+  "arquivo": "NR13",
+  "paginas": [13],
+  "titulo_amostragem": "Tabela 1 - Categorização de vasos de pressão",
+  "contexto_necessario": {
+    "titulo_tabela": "Tabela 1 - Categorização de vasos de pressão",
+    "escopo": null,
+    "nota_rodape": null
+  },
+  "extracao_validada": false,
+  "comentario": ""
+}

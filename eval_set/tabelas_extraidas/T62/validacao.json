@@ -1,0 +1,13 @@
+{
+  "tabela_id": "T62",
+  "arquivo": "NR16",
+  "paginas": [10, 11],
+  "titulo_amostragem": "Embalagens compostas",
+  "contexto_necessario": {
+    "titulo_tabela": "Embalagens Compostas",
+    "escopo": "QUADRO I - Capacidade Máxima para Embalagens de Líquidos Inflamáveis",
+    "nota_rodape": null
+  },
+  "extracao_validada": false,
+  "comentario": "A primeira coluna não possui cabeçalho no documento. A segunda linha de dados atravessa a quebra entre as páginas 10 e 11."
+}

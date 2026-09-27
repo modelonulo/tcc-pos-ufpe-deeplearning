@@ -1,0 +1,13 @@
+{
+  "tabela_id": "T64",
+  "arquivo": "NR16",
+  "paginas": [15, 16],
+  "titulo_amostragem": "QUADRO I",
+  "contexto_necessario": {
+    "titulo_tabela": "QUADRO I",
+    "escopo": "ANEXO IV - ATIVIDADES E OPERAÇÕES PERIGOSAS COM ENERGIA ELÉTRICA",
+    "nota_rodape": null
+  },
+  "extracao_validada": false,
+  "comentario": "A primeira linha da tabela começa na página 15 e continua na página 16."
+}

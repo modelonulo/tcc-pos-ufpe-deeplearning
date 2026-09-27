@@ -1,0 +1,13 @@
+# T64 — Quadro I
+
+- Documento: NR 16 — Atividades e Operações Perigosas
+- Contexto: Anexo IV — Atividades e operações perigosas com energia elétrica
+- Páginas do arquivo: 15–16
+- Extração validada: não
+
+| Atividades | Áreas de risco |
+|---|---|
+| I. Atividades, constantes no item 4.1, de construção, operação e manutenção de redes de linhas aéreas ou subterrâneas de alta e baixa tensão integrantes do SEP, energizados ou desenergizados, mas com possibilidade de energização acidental ou por falha operacional. | a) Estruturas, condutores e equipamentos de linhas aéreas de transmissão, subtransmissão e distribuição, incluindo plataformas e cestos aéreos usados para execução dos trabalhos;<br>b) Pátio e salas de operação de subestações;<br>c) Cabines de distribuição;<br>d) Estruturas, condutores e equipamentos de redes de tração elétrica, incluindo escadas, plataformas e cestos aéreos usados para execução dos trabalhos;<br>e) Valas, bancos de dutos, canaletas, condutores, recintos internos de caixas, poços de inspeção, câmaras, galerias, túneis, estruturas terminais e aéreas de superfície correspondentes;<br>f) Áreas submersas em rios, lagos e mares. |
+| II. Atividades, constantes no item 4.2, de construção, operação e manutenção nas usinas, unidades geradoras, subestações e cabinas de distribuição em operações, integrantes do SEP, energizados ou desenergizados, mas com possibilidade de energização acidental ou por falha operacional. | a) Pontos de medição e cabinas de distribuição, inclusive de consumidores;<br>b) Salas de controles, casa de máquinas, barragens de usinas e unidades geradoras;<br>c) Pátios e salas de operações de subestações, inclusive consumidoras. |
+| III. Atividades de inspeção, testes, ensaios, calibração, medição e reparos em equipamentos e materiais elétricos, eletrônicos, eletromecânicos e de segurança individual e coletiva em sistemas elétricos de potência de alta e baixa tensão. | a) Áreas das oficinas e laboratórios de testes e manutenção elétrica, eletrônica e eletromecânica onde são executados testes, ensaios, calibração e reparos de equipamentos energizados ou passíveis de energização acidental;<br>b) Sala de controle e casas de máquinas de usinas e unidades geradoras;<br>c) Pátios e salas de operação de subestações, inclusive consumidoras;<br>d) Salas de ensaios elétricos de alta tensão;<br>e) Sala de controle dos centros de operações. |
+| IV. Atividades de treinamento em equipamentos ou instalações integrantes do SEP, energizadas ou desenergizadas, mas com possibilidade de energização acidental ou por falha operacional. | a) Todas as áreas descritas nos itens anteriores. |
