@@ -1,0 +1,13 @@
+{
+  "tabela_id": "T58",
+  "arquivo": "NR16",
+  "paginas": [7, 8],
+  "titulo_amostragem": "SEM TITULO",
+  "contexto_necessario": {
+    "titulo_tabela": null,
+    "escopo": "Atividades consideradas áreas de risco",
+    "nota_rodape": null
+  },
+  "extracao_validada": false,
+  "comentario": "As duas partes separadas pela quebra de página foram unidas. A redação original foi preservada, inclusive letras minúsculas e possíveis problemas de pontuação ou grafia."
+}
