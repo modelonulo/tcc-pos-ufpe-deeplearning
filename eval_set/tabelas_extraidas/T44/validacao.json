@@ -1,0 +1,13 @@
+{
+  "tabela_id": "T44",
+  "arquivo": "NR15",
+  "paginas": [71],
+  "titulo_amostragem": "TRATAMENTO, COM OXIGÊNIO, DE DOENÇAS DESCOMPRESSIVAS SINTOMAS SÉRIOS",
+  "contexto_necessario": {
+    "titulo_tabela": "TABELA 6 - TRATAMENTO, COM OXIGÊNIO, DE DOENÇAS DESCOMPRESSIVAS - SINTOMAS SÉRIOS",
+    "escopo": null,
+    "nota_rodape": null
+  },
+  "extracao_validada": false,
+  "comentario": "O perfil profundidade/tempo e as instruções abaixo da tabela não fazem parte da tabela extraída."
+}

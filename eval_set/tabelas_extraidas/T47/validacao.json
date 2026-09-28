@@ -1,0 +1,13 @@
+{
+  "tabela_id": "T47",
+  "arquivo": "NR15",
+  "paginas": [76],
+  "titulo_amostragem": "TRATAMENTO, COM AR, DE DOENÇA DESCOMPRESSIVA DOR SOMENTE TRATAMENTO A 50 METROS",
+  "contexto_necessario": {
+    "titulo_tabela": "TABELA 2A - TRATAMENTO, COM AR, DE DOENÇA DESCOMPRESSIVA - DOR SOMENTE TRATAMENTO A 50 METROS",
+    "escopo": null,
+    "nota_rodape": null
+  },
+  "extracao_validada": false,
+  "comentario": "O perfil profundidade/tempo e as instruções abaixo da tabela não fazem parte da tabela extraída."
+}

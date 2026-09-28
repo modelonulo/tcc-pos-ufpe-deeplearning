@@ -1,0 +1,13 @@
+{
+  "tabela_id": "T43",
+  "arquivo": "NR15",
+  "paginas": [69],
+  "titulo_amostragem": "TRATAMENTO, COM OXIGÊNIO, DE DOENÇAS DESCOMPRESSIVAS DOR SOMENTE",
+  "contexto_necessario": {
+    "titulo_tabela": "TABELA 5 - TRATAMENTO, COM OXIGÊNIO, DE DOENÇAS DESCOMPRESSIVAS - DOR SOMENTE",
+    "escopo": null,
+    "nota_rodape": null
+  },
+  "extracao_validada": false,
+  "comentario": "O gráfico de perfil profundidade/tempo e as instruções abaixo da tabela não fazem parte da tabela extraída."
+}

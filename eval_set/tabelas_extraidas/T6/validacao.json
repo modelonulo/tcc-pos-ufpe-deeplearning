@@ -1,0 +1,13 @@
+{
+  "tabela_id": "T6",
+  "arquivo": "NR15",
+  "paginas": [3],
+  "titulo_amostragem": "LIMITES DE TOLERÂNCIA PARA RUÍDO CONTÍNUO OU INTERMITENTE",
+  "contexto_necessario": {
+    "titulo_tabela": "LIMITES DE TOLERÂNCIA PARA RUÍDO CONTÍNUO OU INTERMITENTE",
+    "escopo": null,
+    "nota_rodape": null
+  },
+  "extracao_validada": false,
+  "comentario": "As regras numeradas abaixo da tabela não fazem parte da tabela extraída."
+}

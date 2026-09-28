@@ -1,0 +1,13 @@
+{
+  "tabela_id": "T7",
+  "arquivo": "NR15",
+  "paginas": [6, 7],
+  "titulo_amostragem": "quasro 1 limite de exposicao ocupacional ao calor",
+  "contexto_necessario": {
+    "titulo_tabela": "Quadro 1 - Limite de exposição ocupacional ao calor",
+    "escopo": null,
+    "nota_rodape": null
+  },
+  "extracao_validada": false,
+  "comentario": "Estrutura original preservada com três pares de colunas M e IBUTGmáx. As duas últimas linhas possuem o terceiro par de células vazio, conforme o PDF."
+}

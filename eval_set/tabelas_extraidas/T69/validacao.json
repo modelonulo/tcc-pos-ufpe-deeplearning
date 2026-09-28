@@ -1,0 +1,13 @@
+{
+  "tabela_id": "T69",
+  "arquivo": "NR07",
+  "paginas": [25],
+  "titulo_amostragem": "POEIRAS CONTENDO PARTÍCULAS INSOLÚVEIS OU POUCO SOLÚVEIS DE BAIXA TOXICIDADE E NÃO CLASSIFICADAS DE OUTRA FORMA",
+  "contexto_necessario": {
+    "titulo_tabela": "QUADRO 3 - POEIRAS CONTENDO PARTÍCULAS INSOLÚVEIS OU POUCO SOLÚVEIS DE BAIXA TOXICIDADE E NÃO CLASSIFICADAS DE OUTRA FORMA",
+    "escopo": null,
+    "nota_rodape": null
+  },
+  "extracao_validada": false,
+  "comentario": "A segunda coluna não possui cabeçalho no documento. As notas explicativas abaixo da tabela não foram incluídas."
+}

@@ -1,0 +1,13 @@
+{
+  "tabela_id": "T49",
+  "arquivo": "NR15",
+  "paginas": [78],
+  "titulo_amostragem": "TRATAMENTO, COM AR, DE DOENÇA DESCOMPRESSIVA SINTOMAS SÉRIOS OU EMBOLIA GASOSA",
+  "contexto_necessario": {
+    "titulo_tabela": "TABELA 4 - TRATAMENTO, COM AR, DE DOENÇA DESCOMPRESSIVA - SINTOMAS SÉRIOS OU EMBOLIA GASOSA",
+    "escopo": null,
+    "nota_rodape": null
+  },
+  "extracao_validada": false,
+  "comentario": "A fração exibida com aparência de l/2 ou I/2 no PDF foi representada semanticamente como 1/2. O perfil profundidade/tempo e as instruções abaixo da tabela não fazem parte da tabela extraída."
+}

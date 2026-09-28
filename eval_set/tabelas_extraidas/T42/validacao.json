@@ -1,0 +1,13 @@
+{
+  "tabela_id": "T42",
+  "arquivo": "NR15",
+  "paginas": [68],
+  "titulo_amostragem": "NR-15 - Relacao das tabelas de tratamento",
+  "contexto_necessario": {
+    "titulo_tabela": "RELAÇÃO DAS TABELAS DE TRATAMENTO",
+    "escopo": null,
+    "nota_rodape": null
+  },
+  "extracao_validada": false,
+  "comentario": "A grafia original do documento foi preservada, inclusive erros tipográficos como SITOMAS, EBOLSA e DESCIMPRESSIVA."
+}
