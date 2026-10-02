@@ -1,0 +1,13 @@
+{
+  "tabela_id": "T63",
+  "arquivo": "NR16",
+  "paginas": [12, 13],
+  "titulo_amostragem": "SEM TITULO",
+  "contexto_necessario": {
+    "titulo_tabela": null,
+    "escopo": "Atividades ou operações perigosas com exposição a roubos ou outras espécies de violência física nas atividades profissionais de segurança pessoal ou patrimonial",
+    "nota_rodape": null
+  },
+  "extracao_validada": false,
+  "comentario": "As duas partes separadas pela quebra de página foram unidas em uma única tabela."
+}
