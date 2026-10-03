@@ -5,9 +5,9 @@
   "titulo_amostragem": "periodo de trabalho de 2h a 2h30",
   "contexto_necessario": {
     "titulo_tabela": "TABELA DE DESCOMPRESSÃO",
-    "escopo": "Período de trabalho de 2 h a 2 h 30 min",
+    "escopo": "Período de trabalho de 2h a 2h 30 min.; pressão de trabalho de 1,0 a 2,0 kgf/cm²",
     "nota_rodape": null
   },
   "extracao_validada": true,
-  "comentario": ""
+  "comentario": "Faixa de pressão de 1,0 a 2,0 kgf/cm²."
 }

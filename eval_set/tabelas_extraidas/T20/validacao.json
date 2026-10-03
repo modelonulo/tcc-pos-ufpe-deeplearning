@@ -5,9 +5,9 @@
   "titulo_amostragem": "periodo de trabalho de 1h a 1h30",
   "contexto_necessario": {
     "titulo_tabela": "TABELA DE DESCOMPRESSÃO",
-    "escopo": "Período de trabalho de 1 a 1 ½ hora",
+    "escopo": "Período de trabalho de 1 a 1½ hora; pressão de trabalho de 2,0 a 3,4 kgf/cm²",
     "nota_rodape": null
   },
   "extracao_validada": true,
-  "comentario": ""
+  "comentario": "Faixa de pressão de 2,0 a 3,4 kgf/cm². Distingue-se de T12, que cobre a faixa de 1,0 a 2,0 kgf/cm² com o mesmo período de trabalho."
 }
