@@ -8,6 +8,6 @@
     "escopo": null,
     "nota_rodape": null
   },
-  "extracao_validada": false,
+  "extracao_validada": true,
   "comentario": "A segunda coluna não possui cabeçalho no documento. As notas explicativas abaixo da tabela não foram incluídas."
 }

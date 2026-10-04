@@ -8,6 +8,6 @@
     "escopo": null,
     "nota_rodape": null
   },
-  "extracao_validada": false,
+  "extracao_validada": true,
   "comentario": "O gráfico de perfil profundidade/tempo e as instruções abaixo da tabela não fazem parte da tabela extraída."
 }

@@ -8,6 +8,6 @@
     "escopo": "PRESSÃO DE TRABALHO DE 1,0 A 2,0 ATA",
     "nota_rodape": null
   },
-  "extracao_validada": false,
+  "extracao_validada": true,
   "comentario": "A última coluna não possui cabeçalho no documento e contém os identificadores Linha 24 a Linha 28."
 }

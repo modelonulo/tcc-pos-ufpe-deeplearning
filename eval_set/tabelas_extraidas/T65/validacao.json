@@ -8,6 +8,6 @@
     "escopo": "ATIVIDADES/ÁREAS DE RISCO",
     "nota_rodape": null
   },
-  "extracao_validada": false,
+  "extracao_validada": true,
   "comentario": "Tabela reconstruída a partir de cinco páginas. Foram unidas as células interrompidas pelas quebras de página e preservada a célula vazia de área de risco do item 4.2."
 }

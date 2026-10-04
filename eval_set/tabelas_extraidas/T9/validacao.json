@@ -8,6 +8,6 @@
     "escopo": "Padrões de pureza do ar para operações nas campânulas ou eclusas",
     "nota_rodape": null
   },
-  "extracao_validada": false,
+  "extracao_validada": true,
   "comentario": "A linha Óleo ou material particulado contém dois limites na mesma célula. As unidades e desigualdades foram preservadas como aparecem no documento, inclusive 3 g/m³ para PT<2 kgf/cm²."
 }

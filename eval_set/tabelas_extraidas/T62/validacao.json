@@ -8,6 +8,6 @@
     "escopo": "QUADRO I - Capacidade Máxima para Embalagens de Líquidos Inflamáveis",
     "nota_rodape": null
   },
-  "extracao_validada": false,
+  "extracao_validada": true,
   "comentario": "A primeira coluna não possui cabeçalho no documento. A segunda linha de dados atravessa a quebra entre as páginas 10 e 11."
 }

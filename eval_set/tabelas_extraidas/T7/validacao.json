@@ -8,6 +8,6 @@
     "escopo": null,
     "nota_rodape": null
   },
-  "extracao_validada": false,
+  "extracao_validada": true,
   "comentario": "Estrutura original preservada com três pares de colunas M e IBUTGmáx. As duas últimas linhas possuem o terceiro par de células vazio, conforme o PDF."
 }

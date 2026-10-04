@@ -8,6 +8,6 @@
     "escopo": null,
     "nota_rodape": null
   },
-  "extracao_validada": false,
+  "extracao_validada": true,
   "comentario": "A fração exibida com aparência de l/2 ou I/2 no PDF foi representada semanticamente como 1/2. O perfil profundidade/tempo e as instruções abaixo da tabela não fazem parte da tabela extraída."
 }

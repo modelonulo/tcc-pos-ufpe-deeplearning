@@ -8,6 +8,6 @@
     "escopo": null,
     "nota_rodape": null
   },
-  "extracao_validada": false,
+  "extracao_validada": true,
   "comentario": "O número CAS do flúor está vazio no documento. A sequência 'EPNE PNE' do segundo indicador de chumbo foi preservada como aparece no PDF."
 }
