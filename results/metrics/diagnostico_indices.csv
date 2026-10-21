@@ -1,0 +1,5 @@
+tratamento,extracao,segmentacao,n_chunks,media_tokens,mediana_tokens,max_tokens,teto_tabela,chunks_acima_limite_modelo,tabelas_avaliadas,tabelas_divididas,tabelas_nao_localizadas,tabelas_localizacao_incerta,tabelas_acima_teto
+T0,linear,tamanho,336,503.8,512.0,512,,0,34,9,0,0,0
+T1,docling,tamanho,446,506.3,512.0,512,,0,34,12,0,0,0
+T2,linear,estrutural,654,234.1,116.5,2303,2304,0,34,0,0,0,1
+T3,docling,estrutural,622,330.8,178.5,2304,2304,0,34,0,0,0,6

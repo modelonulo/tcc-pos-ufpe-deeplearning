@@ -3,5 +3,6 @@ pdfplumber
 tiktoken
 openpyxl
 docling
-
-
+numpy
+transformers
+sentence-transformers
