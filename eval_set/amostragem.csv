@@ -8,9 +8,9 @@ T20,NR15,19,1.0,complexa,periodo de trabalho de 1h a 1h30
 T21,NR15,20,1.0,complexa,periodo de trabalho de 1h30 a 2h
 T23,NR15,20,2.0,complexa,periodo de trabalho de 2h30 a 3h
 T41,NR15,62,1.0,complexa,NR-15 - Diagnostico de doenca descompressiva e embolia gasosa
-T73,NR07,32.0,1.0,complexa,"Pressão de trabalho de 1,0 a 2,0 ATA - TABELA 3 - Período de trabalho de 1 hora a 1 hora e 30 minutos"
-T76,NR07,32.0,1.0,complexa,"Pressão de trabalho de 1,0 a 2,0 ATA - TABELA 6 - Período de trabalho de 2 horas e 30 minutos a 3 horas"
-T80,NR07,33.0,1.0,complexa,"Pressão de trabalho de 3,0 a 4,4 ATA - TABELA 10 - Período de trabalho de 30 minutos a 1 hora"
+T73,NR07,31.0,1.0,complexa,"Pressão de trabalho de 1,0 a 2,0 ATA - TABELA 3 - Período de trabalho de 1 hora a 1 hora e 30 minutos"
+T76,NR07,31.0,1.0,complexa,"Pressão de trabalho de 1,0 a 2,0 ATA - TABELA 6 - Período de trabalho de 2 horas e 30 minutos a 3 horas"
+T80,NR07,32.0,1.0,complexa,"Pressão de trabalho de 3,0 a 4,4 ATA - TABELA 10 - Período de trabalho de 30 minutos a 1 hora"
 T4,NR13,13,1.0,média,Tabela 1 - Categorização de vasos de pressão
 T5,NR13,17,1.0,média,Tabela 2 - Prazos máximos para as inspeções de segurança periódicas
 T52,NR15,111,1.0,média,GRAUS DE INSALUBRIDADE

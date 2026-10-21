@@ -9,5 +9,5 @@
     "nota_rodape": null
   },
   "extracao_validada": true,
-  "comentario": "Faixa de pressão de 1,0 a 2,0 kgf/cm². Distingue-se de T20, que cobre a faixa de 2,0 a 3,4 kgf/cm² com o mesmo período de trabalho. Faixa de pressão de 1,0 a 2,0 kgf/cm². Distingue-se de T20, que cobre a faixa de 2,0 a 3,4 kgf/cm² com o mesmo período de trabalho. Na linha 1,8 a 2,0, a soma dos estágios (5 + 20 = 25) diverge do tempo total informado (35). A divergência consta do próprio PDF da NR-15 e foi reproduzida fielmente na extração. soma dos estágios diverge do total na linha 1,8 a 2,0, divergência do próprio PDF."
+  "comentario": "Faixa de pressão de 1,0 a 2,0 kgf/cm². Distingue-se de T20, que cobre a faixa de 2,0 a 3,4 kgf/cm² com o mesmo período de trabalho. Na linha 1,8 a 2,0, a soma dos estágios (5 + 20 = 25) diverge do tempo total informado (35). A divergência consta do próprio PDF da NR-15 e foi reproduzida fielmente na extração."
 }
