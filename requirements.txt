@@ -6,3 +6,4 @@ docling
 numpy
 transformers
 sentence-transformers
+requests
