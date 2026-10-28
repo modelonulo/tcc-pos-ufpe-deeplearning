@@ -7,3 +7,5 @@ numpy
 transformers
 sentence-transformers
 requests
+openai
+python-dotenv

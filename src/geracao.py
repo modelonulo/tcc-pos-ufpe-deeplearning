@@ -1,38 +1,54 @@
-"""Geração das respostas: montagem do contexto, prompt e chamada ao modelo local.
+"""Geração das respostas: montagem do contexto, prompt e chamada ao modelo gerador.
 
-O gerador roda localmente no Ollama (http://localhost:11434), sem API paga.
-Modelo padrão: Qwen2.5-7B-Instruct quantizado em Q4_K_M
-(tag qwen2.5:7b-instruct-q4_K_M):
+Gerador: Claude Sonnet 4.5 via OpenRouter, pela API compatível com a da OpenAI
+(SDK `openai` com base_url do OpenRouter). A chave vem da variável de ambiente
+OPENROUTER_API_KEY, carregada em Python (python-dotenv) do arquivo .env na raiz
+do projeto ao importar este módulo; o .env está no .gitignore. O valor do .env
+sobrescreve uma variável de mesmo nome exportada no terminal.
 
-- janela nativa de 32k tokens; medidos os 196 prompts reais (k=5), o maior
-  tem 6.061 tokens do tokenizador do Qwen (T63-Q1 em T2), e num_ctx=8192
-  comporta esse prompt mais a resposta;
-- bom desempenho em português e em seguir instruções;
-- cabe em 16 GB de memória unificada (~4,7 GB de pesos + cache da janela).
+Reprodutibilidade:
+- temperatura 0 e max_tokens 512;
+- provedor fixado em Anthropic, sem fallback para outros provedores
+  (o OpenRouter também serve o modelo por Amazon Bedrock e Google Vertex);
+- o snapshot do modelo (canonical_slug do catálogo do OpenRouter, ex.:
+  anthropic/claude-4.5-sonnet-20250929), o provedor que respondeu e o hash do
+  prompt são gravados em cada execução. A resposta da API traz só o apelido
+  do modelo, por isso o snapshot vem do catálogo.
+Temperatura 0 na API da Anthropic reduz, mas não elimina, a variação entre
+chamadas idênticas; a coleta tem uma rodada por pergunta e tratamento.
 
-Reprodutibilidade: temperatura 0 (decodificação gulosa), semente fixa, janela
-(num_ctx) e limite de resposta (num_predict) explícitos, e o digest do modelo,
-a versão do Ollama e o hash do prompt gravados em cada execução. A janela é
-fixada porque o padrão do Ollama é pequeno e ele trunca a entrada sem avisar;
-antes de cada chamada, o prompt é contado com o tokenizador do modelo e a
-execução é interrompida se não couber.
+Contagem de tokens antes do envio: o OpenRouter não tem endpoint de contagem.
+Usa-se uma estimativa conservadora (limite superior, 1 token a cada 2
+caracteres), comparada à janela do modelo menos max_tokens; a contagem real,
+devolvida pela API em cada resposta, também é gravada.
 """
 
 import hashlib
 import json
+import math
+import os
+import time
+from pathlib import Path
 
 import requests
+from dotenv import load_dotenv
 
-URL_OLLAMA = "http://localhost:11434"
-MODELO_GERADOR = "qwen2.5:7b-instruct-q4_K_M"
-TOKENIZADOR_HF = "Qwen/Qwen2.5-7B-Instruct"  # mesmo vocabulário do GGUF, para contar tokens
+RAIZ_PROJETO = Path(__file__).resolve().parent.parent
+ARQUIVO_ENV = RAIZ_PROJETO / ".env"
+_ENV_CARREGADO = load_dotenv(ARQUIVO_ENV, override=True)
+
+URL_API = "https://openrouter.ai/api/v1"
+VARIAVEL_CHAVE = "OPENROUTER_API_KEY"
+MODELO_GERADOR = "anthropic/claude-sonnet-4.5"
+PROVEDOR = "Anthropic"
 OPCOES = {
     "temperature": 0,
-    "seed": 42,
-    "num_ctx": 8192,
-    "num_predict": 512,
+    "max_tokens": 512,
 }
-TIMEOUT_S = 900
+CHARS_POR_TOKEN_MINIMO = 2  # estimativa conservadora: superestima os tokens
+MAX_RETRIES_SDK = 6  # o SDK já repete 408/409/429/5xx e falhas de conexão, com espera exponencial
+ESPERAS_EXTRAS_S = [30, 60, 120, 240, 480]  # depois de esgotadas as tentativas do SDK
+TIMEOUT_S = 300
 
 MARCADOR_ABSTENCAO = "NÃO É POSSÍVEL RESPONDER COM BASE NO CONTEXTO FORNECIDO."
 
@@ -49,6 +65,10 @@ MODELO_MENSAGEM = """CONTEXTO:
 {contexto}
 
 PERGUNTA: {pergunta}"""
+
+
+class ErroTransitorio(Exception):
+    """Falha que vale a pena repetir (resposta vazia ou erro do provedor)."""
 
 
 def montar_contexto(chunks: list[dict]) -> str:
@@ -78,11 +98,11 @@ def hash_prompt() -> str:
     return hashlib.sha256((PROMPT_SISTEMA + "\n\x00\n" + MODELO_MENSAGEM).encode("utf-8")).hexdigest()
 
 
-def documentar_prompt(modelo: str, opcoes: dict, digest: str | None, versao_ollama: str | None) -> str:
+def documentar_prompt(modelo: str, opcoes: dict, info: dict) -> str:
     """Texto do prompt para a metodologia (gravado em results/)."""
     return f"""# Prompt do gerador
 
-Modelo: `{modelo}` (digest `{digest}`), Ollama {versao_ollama}
+Modelo: `{modelo}` (snapshot `{info['modelo_snapshot']}`), via OpenRouter, provedor `{info['provedor']}` sem fallback
 Opções: `{json.dumps(opcoes, ensure_ascii=False)}`
 SHA-256 do prompt: `{hash_prompt()}`
 
@@ -111,56 +131,109 @@ linha em branco entre trechos. `{{pergunta}}` recebe o texto da pergunta.
 
 
 class ContadorTokens:
-    """Conta os tokens do prompt como o modelo os verá (com o template de chat)."""
-
-    def __init__(self, tokenizador: str = TOKENIZADOR_HF):
-        from transformers import AutoTokenizer
-
-        self._tok = AutoTokenizer.from_pretrained(tokenizador)
+    """Estimativa conservadora dos tokens do prompt (limite superior)."""
 
     def contar(self, mensagens: list[dict]) -> int:
-        texto = self._tok.apply_chat_template(mensagens, tokenize=False, add_generation_prompt=True)
-        return len(self._tok.encode(texto, add_special_tokens=False))
+        caracteres = sum(len(m["content"]) for m in mensagens)
+        return math.ceil(caracteres / CHARS_POR_TOKEN_MINIMO)
 
 
-class GeradorOllama:
-    def __init__(self, modelo: str = MODELO_GERADOR, url: str = URL_OLLAMA, opcoes: dict | None = None):
+class Gerador:
+    def __init__(self, modelo: str = MODELO_GERADOR, opcoes: dict | None = None):
+        from openai import OpenAI
+
+        chave = os.environ.get(VARIAVEL_CHAVE)
+        if not chave:
+            raise RuntimeError(
+                f"{VARIAVEL_CHAVE} não definida: coloque `{VARIAVEL_CHAVE}=...` no arquivo .env "
+                "da raiz do projeto ou exporte a variável no terminal."
+            )
         self.modelo = modelo
-        self.url = url.rstrip("/")
         self.opcoes = dict(OPCOES if opcoes is None else opcoes)
+        self._chave = chave
+        self._cliente = OpenAI(api_key=chave, base_url=URL_API, max_retries=MAX_RETRIES_SDK, timeout=TIMEOUT_S)
 
     def informacoes(self) -> dict:
-        """Versão do Ollama e digest do modelo; falha com instrução se indisponível."""
+        """Valida a chave e lê do catálogo o snapshot, a janela e o preço do modelo."""
         try:
-            versao = requests.get(f"{self.url}/api/version", timeout=10).json().get("version")
-            modelos = requests.get(f"{self.url}/api/tags", timeout=10).json().get("models", [])
+            chave = requests.get(
+                f"{URL_API}/key", headers={"Authorization": f"Bearer {self._chave}"}, timeout=30
+            )
+            catalogo = requests.get(f"{URL_API}/models", timeout=30)
         except requests.RequestException as erro:
-            raise RuntimeError(
-                f"Ollama não responde em {self.url}. Instale (brew install ollama) e rode `ollama serve`."
-            ) from erro
-        digest = next((m.get("digest") for m in modelos if m.get("name") == self.modelo), None)
-        if digest is None:
-            raise RuntimeError(f"Modelo {self.modelo} não encontrado no Ollama. Rode: ollama pull {self.modelo}")
-        return {"versao_ollama": versao, "digest": digest}
+            raise RuntimeError(f"OpenRouter inacessível: {erro}") from erro
+        if chave.status_code == 401:
+            origem = f"lida de {ARQUIVO_ENV}" if _ENV_CARREGADO else "exportada no terminal (sem .env)"
+            mascarada = f"{self._chave[:12]}…{self._chave[-4:]}" if len(self._chave) > 16 else "(curta demais)"
+            raise RuntimeError(f"Chave recusada pelo OpenRouter (HTTP 401): {mascarada}, {origem}.")
+        chave.raise_for_status()
+        catalogo.raise_for_status()
+        modelo = next((m for m in catalogo.json()["data"] if m["id"] == self.modelo), None)
+        if modelo is None:
+            raise RuntimeError(f"Modelo {self.modelo} não está no catálogo do OpenRouter.")
+        precos = modelo.get("pricing", {})
+        return {
+            "modelo_snapshot": modelo.get("canonical_slug") or modelo["id"],
+            "provedor": PROVEDOR,
+            "contexto": modelo.get("context_length"),
+            "preco_entrada_por_token": float(precos.get("prompt", 0)),
+            "preco_saida_por_token": float(precos.get("completion", 0)),
+        }
+
+    def _chamar(self, mensagens: list[dict]) -> dict:
+        inicio = time.monotonic()
+        r = self._cliente.chat.completions.create(
+            model=self.modelo,
+            messages=mensagens,
+            temperature=self.opcoes["temperature"],
+            max_tokens=self.opcoes["max_tokens"],
+            extra_body={
+                "provider": {"order": [PROVEDOR], "allow_fallbacks": False},
+                "usage": {"include": True},  # o OpenRouter devolve o custo da chamada
+            },
+        )
+        if not r.choices or r.choices[0].message is None or r.choices[0].message.content is None:
+            erro = (r.model_extra or {}).get("error")
+            raise ErroTransitorio(f"resposta sem conteúdo do provedor: {erro}")
+        extras_uso = (r.usage.model_extra or {}) if r.usage else {}
+        return {
+            "resposta": r.choices[0].message.content,
+            "tokens_prompt": r.usage.prompt_tokens if r.usage else None,
+            "tokens_resposta": r.usage.completion_tokens if r.usage else None,
+            "custo_usd": extras_uso.get("cost"),
+            "motivo_fim": r.choices[0].finish_reason,
+            "modelo_resposta": r.model,
+            "provedor_resposta": (r.model_extra or {}).get("provider"),
+            "id_resposta": r.id,
+            "duracao_s": round(time.monotonic() - inicio, 2),
+        }
 
     def gerar(self, mensagens: list[dict]) -> dict:
-        resposta = requests.post(
-            f"{self.url}/api/chat",
-            json={
-                "model": self.modelo,
-                "messages": mensagens,
-                "stream": False,
-                "options": self.opcoes,
-                "keep_alive": "30m",
-            },
-            timeout=TIMEOUT_S,
+        """Uma geração, com novas tentativas e espera progressiva em falhas transitórias.
+
+        Rate limit (429), erros 5xx, timeouts e falhas de conexão são repetidos
+        primeiro pelo próprio SDK (MAX_RETRIES_SDK, espera exponencial que
+        respeita retry-after) e, se persistirem, com as esperas de
+        ESPERAS_EXTRAS_S. Erros de requisição (chave, modelo, parâmetros)
+        sobem na hora.
+        """
+        import openai
+
+        transitorios = (
+            openai.RateLimitError,
+            openai.InternalServerError,
+            openai.APIConnectionError,  # inclui APITimeoutError
+            ErroTransitorio,
         )
-        resposta.raise_for_status()
-        dados = resposta.json()
-        return {
-            "resposta": dados["message"]["content"],
-            "tokens_prompt": dados.get("prompt_eval_count"),
-            "tokens_resposta": dados.get("eval_count"),
-            "motivo_fim": dados.get("done_reason"),
-            "duracao_s": round(dados.get("total_duration", 0) / 1e9, 2),
-        }
+        for tentativa, espera in enumerate([*ESPERAS_EXTRAS_S, None], start=1):
+            try:
+                return self._chamar(mensagens)
+            except transitorios as erro:
+                if espera is None:
+                    raise
+                print(
+                    f"\n   falha transitória ({type(erro).__name__}: {erro}); "
+                    f"tentativa {tentativa + 1} em {espera}s",
+                    flush=True,
+                )
+                time.sleep(espera)
