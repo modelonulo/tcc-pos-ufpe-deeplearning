@@ -20,6 +20,8 @@ recalcular os sinais e revalidar:
 Rodar:
     python scripts/classificar.py --julgamentos <arquivo(s) .jsonl>
     python scripts/classificar.py --julgamentos results/classificacao.jsonl
+    python scripts/classificar.py --respostas results/respostas_oracle.jsonl \
+        --saida results/classificacao_oracle.jsonl --julgamentos <arquivo(s) .jsonl>
 """
 
 import argparse
@@ -69,6 +71,7 @@ def normalizar(texto: str) -> str:
 
 
 def calcular_sinais(respostas: list[dict]) -> dict[tuple[str, str], dict]:
+    """Sinais objetivos por execução (independem de como os chunks foram escolhidos)."""
     perguntas = {p["pergunta_id"]: p for p in carregar_jsonl(RAIZ_PROJETO / "eval_set/perguntas.jsonl")}
     nao_resp = {p["pergunta_id"]: p for p in carregar_jsonl(RAIZ_PROJETO / "eval_set/perguntas_nao_respondiveis.jsonl")}
     tabelas = {t["tabela_id"]: t for t in carregar_jsonl(RAIZ_PROJETO / "eval_set/tabelas.jsonl")}
@@ -165,10 +168,11 @@ def conflitos(j: dict, s: dict, respondivel: bool) -> list[str]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--julgamentos", nargs="+", type=Path, required=True)
+    parser.add_argument("--respostas", type=Path, default=RESPOSTAS)
     parser.add_argument("--saida", type=Path, default=SAIDA)
     args = parser.parse_args()
 
-    respostas = carregar_jsonl(RESPOSTAS)
+    respostas = carregar_jsonl(args.respostas)
     respondiveis = {p["pergunta_id"] for p in carregar_jsonl(RAIZ_PROJETO / "eval_set/perguntas.jsonl")}
     julgamentos = {}
     for caminho in args.julgamentos:
