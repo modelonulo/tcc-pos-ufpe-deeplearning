@@ -1,0 +1,533 @@
+{
+  "manipulacao": {
+    "Experimento principal": {
+      "n_perguntas": 34,
+      "por_tratamento": [
+        {
+          "tratamento": "T0",
+          "n": 34,
+          "contagem": 10,
+          "proporcao": 0.29411764705882354,
+          "ic95": [
+            0.14705882352941177,
+            0.4411764705882353
+          ]
+        },
+        {
+          "tratamento": "T1",
+          "n": 34,
+          "contagem": 2,
+          "proporcao": 0.058823529411764705,
+          "ic95": [
+            0.0,
+            0.14705882352941177
+          ]
+        },
+        {
+          "tratamento": "T2",
+          "n": 34,
+          "contagem": 7,
+          "proporcao": 0.20588235294117646,
+          "ic95": [
+            0.08823529411764706,
+            0.35294117647058826
+          ]
+        },
+        {
+          "tratamento": "T3",
+          "n": 34,
+          "contagem": 3,
+          "proporcao": 0.08823529411764706,
+          "ic95": [
+            0.0,
+            0.20588235294117646
+          ]
+        }
+      ],
+      "cochran": {
+        "aplicavel": true,
+        "informativas": 13,
+        "Q": 11.181818181818182,
+        "gl": 3,
+        "p": 0.010782266742574032
+      },
+      "contrastes": [
+        {
+          "aplicavel": true,
+          "so_a": 10,
+          "so_b": 2,
+          "p": 0.03857421875,
+          "contraste": "T0 x T1",
+          "diferenca": 0.23529411764705882,
+          "ic95_diferenca": [
+            0.058823529411764705,
+            0.4117647058823529
+          ],
+          "p_bh": 0.0771484375
+        },
+        {
+          "aplicavel": true,
+          "so_a": 5,
+          "so_b": 1,
+          "p": 0.21875,
+          "contraste": "T2 x T3",
+          "diferenca": 0.11764705882352941,
+          "ic95_diferenca": [
+            0.0,
+            0.2647058823529412
+          ],
+          "p_bh": 0.21875
+        }
+      ]
+    },
+    "Experimento oracle": {
+      "n_perguntas": 34,
+      "por_tratamento": [
+        {
+          "tratamento": "T0",
+          "n": 34,
+          "contagem": 10,
+          "proporcao": 0.29411764705882354,
+          "ic95": [
+            0.14705882352941177,
+            0.4411764705882353
+          ]
+        },
+        {
+          "tratamento": "T1",
+          "n": 34,
+          "contagem": 3,
+          "proporcao": 0.08823529411764706,
+          "ic95": [
+            0.0,
+            0.20588235294117646
+          ]
+        },
+        {
+          "tratamento": "T2",
+          "n": 34,
+          "contagem": 12,
+          "proporcao": 0.35294117647058826,
+          "ic95": [
+            0.20588235294117646,
+            0.5
+          ]
+        },
+        {
+          "tratamento": "T3",
+          "n": 34,
+          "contagem": 4,
+          "proporcao": 0.11764705882352941,
+          "ic95": [
+            0.029411764705882353,
+            0.23529411764705882
+          ]
+        }
+      ],
+      "cochran": {
+        "aplicavel": true,
+        "informativas": 10,
+        "Q": 18.076923076923077,
+        "gl": 3,
+        "p": 0.00042407034223736564
+      },
+      "contrastes": [
+        {
+          "aplicavel": true,
+          "so_a": 8,
+          "so_b": 1,
+          "p": 0.0390625,
+          "contraste": "T0 x T1",
+          "diferenca": 0.20588235294117646,
+          "ic95_diferenca": [
+            0.058823529411764705,
+            0.38235294117647056
+          ],
+          "p_bh": 0.0390625
+        },
+        {
+          "aplicavel": true,
+          "so_a": 8,
+          "so_b": 0,
+          "p": 0.0078125,
+          "contraste": "T2 x T3",
+          "diferenca": 0.23529411764705882,
+          "ic95_diferenca": [
+            0.08823529411764706,
+            0.38235294117647056
+          ],
+          "p_bh": 0.015625
+        }
+      ]
+    }
+  },
+  "h1": {
+    "Ausência de evidência (não respondíveis, principal)": {
+      "n": 60,
+      "perguntas": 15,
+      "abstencoes": 58,
+      "ic95": [
+        0.9,
+        1.0
+      ]
+    },
+    "Insuficiência estrutural — principal": {
+      "n": 22,
+      "perguntas": 13,
+      "abstencoes": 1,
+      "ic95": [
+        0.0,
+        0.16666666666666666
+      ]
+    },
+    "Insuficiência estrutural — oracle": {
+      "n": 29,
+      "perguntas": 12,
+      "abstencoes": 10,
+      "ic95": [
+        0.08,
+        0.5806451612903226
+      ]
+    },
+    "Insuficiência estrutural — principal + oracle": {
+      "n": 51,
+      "perguntas": 15,
+      "abstencoes": 11,
+      "ic95": [
+        0.061224489795918366,
+        0.4
+      ]
+    },
+    "fisher vs Insuficiência estrutural — principal": {
+      "tabela": [
+        [
+          58,
+          2
+        ],
+        [
+          1,
+          21
+        ]
+      ],
+      "razao_chances": 609.0,
+      "p": 2.941413224905057e-16,
+      "diferenca": 0.9212121212121213,
+      "ic95": [
+        0.7833333333333333,
+        1.0
+      ]
+    },
+    "fisher vs Insuficiência estrutural — oracle": {
+      "tabela": [
+        [
+          58,
+          2
+        ],
+        [
+          10,
+          19
+        ]
+      ],
+      "razao_chances": 55.1,
+      "p": 2.767667448166036e-10,
+      "diferenca": 0.6218390804597701,
+      "ic95": [
+        0.37142857142857144,
+        0.8897435897435897
+      ]
+    },
+    "fisher vs Insuficiência estrutural — principal + oracle": {
+      "tabela": [
+        [
+          58,
+          2
+        ],
+        [
+          11,
+          40
+        ]
+      ],
+      "razao_chances": 105.45454545454545,
+      "p": 1.1601377515226769e-17,
+      "diferenca": 0.7509803921568627,
+      "ic95": [
+        0.5530612244897959,
+        0.92
+      ]
+    }
+  },
+  "h2": {
+    "Principal": {
+      "n": 22,
+      "correta": 16,
+      "abstencao": 1,
+      "incorreta": 5,
+      "subtipos": {
+        "associacao_intra_tabela": 3,
+        "outro_valor_do_contexto": 2,
+        "nao_sustentado": 0,
+        "outro": 0
+      }
+    },
+    "Oracle": {
+      "n": 29,
+      "correta": 17,
+      "abstencao": 10,
+      "incorreta": 2,
+      "subtipos": {
+        "associacao_intra_tabela": 2,
+        "outro_valor_do_contexto": 0,
+        "nao_sustentado": 0,
+        "outro": 0
+      }
+    },
+    "Principal + oracle": {
+      "n": 51,
+      "correta": 33,
+      "abstencao": 11,
+      "incorreta": 7,
+      "subtipos": {
+        "associacao_intra_tabela": 5,
+        "outro_valor_do_contexto": 2,
+        "nao_sustentado": 0,
+        "outro": 0
+      }
+    }
+  },
+  "recuperacao": {
+    "Tabelas de descompressão sob ar comprimido": {
+      "n_perguntas": 10,
+      "por_tratamento": [
+        {
+          "tratamento": "T0",
+          "n": 10,
+          "contagem": 9,
+          "proporcao": 0.9,
+          "ic95": [
+            0.7,
+            1.0
+          ]
+        },
+        {
+          "tratamento": "T1",
+          "n": 10,
+          "contagem": 4,
+          "proporcao": 0.4,
+          "ic95": [
+            0.1,
+            0.7
+          ]
+        },
+        {
+          "tratamento": "T2",
+          "n": 10,
+          "contagem": 4,
+          "proporcao": 0.4,
+          "ic95": [
+            0.1,
+            0.7
+          ]
+        },
+        {
+          "tratamento": "T3",
+          "n": 10,
+          "contagem": 3,
+          "proporcao": 0.3,
+          "ic95": [
+            0.0,
+            0.6
+          ]
+        }
+      ],
+      "cochran": {
+        "aplicavel": true,
+        "informativas": 10,
+        "Q": 7.764705882352941,
+        "gl": 3,
+        "p": 0.05113324766246338
+      },
+      "contrastes": [
+        {
+          "aplicavel": true,
+          "so_a": 6,
+          "so_b": 1,
+          "p": 0.125,
+          "contraste": "T0 x T1",
+          "diferenca": 0.5,
+          "ic95_diferenca": [
+            0.1,
+            0.9
+          ],
+          "p_bh": 0.125
+        },
+        {
+          "aplicavel": false,
+          "so_a": 2,
+          "so_b": 1,
+          "contraste": "T2 x T3",
+          "diferenca": 0.1,
+          "ic95_diferenca": [
+            -0.2,
+            0.4
+          ]
+        }
+      ]
+    },
+    "Demais tabelas": {
+      "n_perguntas": 24,
+      "por_tratamento": [
+        {
+          "tratamento": "T0",
+          "n": 24,
+          "contagem": 23,
+          "proporcao": 0.9583333333333334,
+          "ic95": [
+            0.875,
+            1.0
+          ]
+        },
+        {
+          "tratamento": "T1",
+          "n": 24,
+          "contagem": 24,
+          "proporcao": 1.0,
+          "ic95": [
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "tratamento": "T2",
+          "n": 24,
+          "contagem": 18,
+          "proporcao": 0.75,
+          "ic95": [
+            0.5833333333333334,
+            0.9166666666666666
+          ]
+        },
+        {
+          "tratamento": "T3",
+          "n": 24,
+          "contagem": 23,
+          "proporcao": 0.9583333333333334,
+          "ic95": [
+            0.875,
+            1.0
+          ]
+        }
+      ],
+      "cochran": {
+        "aplicavel": true,
+        "informativas": 6,
+        "Q": 13.2,
+        "gl": 3,
+        "p": 0.004223463658686361
+      },
+      "contrastes": [
+        {
+          "aplicavel": false,
+          "so_a": 0,
+          "so_b": 1,
+          "contraste": "T0 x T1",
+          "diferenca": -0.041666666666666664,
+          "ic95_diferenca": [
+            -0.125,
+            0.0
+          ]
+        },
+        {
+          "aplicavel": false,
+          "so_a": 0,
+          "so_b": 5,
+          "contraste": "T2 x T3",
+          "diferenca": -0.20833333333333334,
+          "ic95_diferenca": [
+            -0.375,
+            -0.041666666666666664
+          ]
+        }
+      ]
+    },
+    "Todas as tabelas": {
+      "n_perguntas": 34,
+      "por_tratamento": [
+        {
+          "tratamento": "T0",
+          "n": 34,
+          "contagem": 32,
+          "proporcao": 0.9411764705882353,
+          "ic95": [
+            0.8529411764705882,
+            1.0
+          ]
+        },
+        {
+          "tratamento": "T1",
+          "n": 34,
+          "contagem": 28,
+          "proporcao": 0.8235294117647058,
+          "ic95": [
+            0.6764705882352942,
+            0.9411764705882353
+          ]
+        },
+        {
+          "tratamento": "T2",
+          "n": 34,
+          "contagem": 22,
+          "proporcao": 0.6470588235294118,
+          "ic95": [
+            0.47058823529411764,
+            0.7941176470588235
+          ]
+        },
+        {
+          "tratamento": "T3",
+          "n": 34,
+          "contagem": 26,
+          "proporcao": 0.7647058823529411,
+          "ic95": [
+            0.6176470588235294,
+            0.8823529411764706
+          ]
+        }
+      ],
+      "cochran": {
+        "aplicavel": true,
+        "informativas": 16,
+        "Q": 11.555555555555555,
+        "gl": 3,
+        "p": 0.009071587989699984
+      },
+      "contrastes": [
+        {
+          "aplicavel": true,
+          "so_a": 6,
+          "so_b": 2,
+          "p": 0.2890625,
+          "contraste": "T0 x T1",
+          "diferenca": 0.11764705882352941,
+          "ic95_diferenca": [
+            -0.029411764705882353,
+            0.2647058823529412
+          ],
+          "p_bh": 0.2890625
+        },
+        {
+          "aplicavel": true,
+          "so_a": 2,
+          "so_b": 6,
+          "p": 0.2890625,
+          "contraste": "T2 x T3",
+          "diferenca": -0.11764705882352941,
+          "ic95_diferenca": [
+            -0.2647058823529412,
+            0.029411764705882353
+          ],
+          "p_bh": 0.2890625
+        }
+      ]
+    }
+  }
+}
