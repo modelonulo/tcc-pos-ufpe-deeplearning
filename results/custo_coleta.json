@@ -1,0 +1,22 @@
+{
+  "arquivo": "results/respostas.jsonl",
+  "modelo_snapshot": "anthropic/claude-4.5-sonnet-20250929",
+  "preco_entrada_usd_por_milhao": 3.0,
+  "preco_saida_usd_por_milhao": 15.0,
+  "total_do_arquivo": {
+    "execucoes": 196,
+    "tokens_entrada": 665827,
+    "tokens_saida": 16474,
+    "custo_usd_informado": 2.244591,
+    "execucoes_sem_custo_informado": 0,
+    "custo_usd_tabela": 2.244591
+  },
+  "ultima_rodada": {
+    "execucoes": 192,
+    "tokens_entrada": 650292,
+    "tokens_saida": 16163,
+    "custo_usd_informado": 2.193321,
+    "execucoes_sem_custo_informado": 0
+  },
+  "atualizado_em": "2026-10-25T18:08:25+00:00"
+}
