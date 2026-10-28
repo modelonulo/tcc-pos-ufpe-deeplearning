@@ -16,9 +16,24 @@ OpenRouter) são somados e gravados em results/custo_coleta.json.
 Chave: OPENROUTER_API_KEY no arquivo .env da raiz do projeto (fora do git),
 carregado automaticamente em Python; o .env sobrescreve uma variável exportada.
 
+Experimento de controle com recuperação ideal (--oracle): só as 34 perguntas
+respondíveis, nos 4 tratamentos (136 execuções), sem busca vetorial. O
+contexto é formado pelos chunks do índice do tratamento que contêm a
+tabela-alvo (tabela_id da pergunta), na ordem do documento: um chunk quando a
+tabela cabe inteira em um, todos os que a cobrem quando ela foi dividida (T0 e
+T1). A tabela-alvo é localizada como no diagnóstico (linhas de dados da
+referência) e estendida ao bloco de tabela da extração, que traz o cabeçalho,
+ao título curto imediatamente anterior, o mesmo que a segmentação estrutural
+anexa à tabela, e ao título registrado no eval set (com a linha de período,
+nas tabelas de descompressão). Prompt, modelo, opções e formato de gravação são
+os da coleta principal; a saída vai para results/respostas_oracle.jsonl, com
+recuperacao = "oracle", e o custo para results/custo_coleta_oracle.json.
+
 Rodar:
     python scripts/coletar.py --limite 4       # teste com 4 execuções
     python scripts/coletar.py                  # rodada completa (retoma do ponto)
+    python scripts/coletar.py --oracle --limite 4
+    python scripts/coletar.py --oracle
 """
 
 import argparse
@@ -31,8 +46,9 @@ from pathlib import Path
 
 RAIZ_PROJETO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ_PROJETO))
+sys.path.insert(0, str(RAIZ_PROJETO / "scripts"))
 
-from src import geracao, indexacao  # noqa: E402
+from src import extracao, geracao, indexacao, segmentacao  # noqa: E402
 
 TRATAMENTOS = ["t0", "t1", "t2", "t3"]
 ARQUIVOS_PERGUNTAS = {
@@ -40,11 +56,14 @@ ARQUIVOS_PERGUNTAS = {
     "nao_respondivel": RAIZ_PROJETO / "eval_set/perguntas_nao_respondiveis.jsonl",
 }
 SAIDA_PADRAO = RAIZ_PROJETO / "results/respostas.jsonl"
+SAIDA_ORACLE = RAIZ_PROJETO / "results/respostas_oracle.jsonl"
 PROMPT_DOC = RAIZ_PROJETO / "results/prompt_gerador.md"
 CUSTO = RAIZ_PROJETO / "results/custo_coleta.json"
+CUSTO_ORACLE = RAIZ_PROJETO / "results/custo_coleta_oracle.json"
+TABELAS = RAIZ_PROJETO / "eval_set/tabelas.jsonl"
+EXTRACAO_DO_TRATAMENTO = {"t0": "linear", "t1": "docling", "t2": "linear", "t3": "docling"}
 K = 5
-# Campos que precisam coincidir entre execuções do mesmo arquivo de saída.
-CAMPOS_CONDICAO = ("modelo", "modelo_snapshot", "provedor", "opcoes", "prompt_sha256", "k")
+JANELA_TITULO = 600  # caracteres antes da tabela em que se procura o título registrado
 
 
 def carregar_perguntas() -> list[dict]:
@@ -78,8 +97,9 @@ def carregar_feitas(saida: Path) -> list[dict]:
 
 
 def verificar_condicao(feitas: list[dict], condicao: dict) -> None:
+    """Todas as execuções de um arquivo precisam ter a mesma condição."""
     for r in feitas:
-        diferentes = [c for c in CAMPOS_CONDICAO if r.get(c) != condicao[c]]
+        diferentes = [c for c in condicao if r.get(c) != condicao[c]]
         if diferentes:
             sys.exit(
                 f"{r['pergunta_id']}/{r['tratamento']} foi gravada com outra condição "
@@ -117,6 +137,82 @@ def recuperar_pendentes(pendentes: list[tuple[dict, str]], k: int) -> dict[tuple
     return recuperados
 
 
+def trecho_da_tabela(tabela: dict, doc: extracao.DocumentoExtraido, tok) -> tuple[int, int]:
+    """[inicio, fim) da tabela-alvo no texto extraído, com cabeçalho e título.
+
+    Parte das linhas de dados localizadas como no diagnóstico e estende ao
+    bloco de tabela que as contém (o cabeçalho de colunas está nele), ao
+    título curto imediatamente anterior, pela mesma regra da segmentação
+    estrutural, e ao título registrado no eval set (contexto_necessario),
+    procurado até JANELA_TITULO caracteres antes, sem atravessar outra tabela.
+    """
+    import construir_indices
+
+    local = construir_indices.localizar_tabela(tabela, doc)
+    if local is None:
+        raise RuntimeError(f"{tabela['tabela_id']}: tabela não localizada em {doc.extracao}/{doc.doc_id}")
+    inicio, fim = local["inicio"], local["fim"]
+    blocos = doc.blocos
+    for i, b in enumerate(blocos):
+        if b.tipo == "tabela" and b.inicio < fim and b.fim > inicio:
+            inicio, fim = min(inicio, b.inicio), max(fim, b.fim)
+            anterior = blocos[i - 1] if i > 0 else None
+            if (
+                anterior is not None
+                and anterior.tipo == "titulo"
+                and anterior.fim <= inicio
+                and tok.contar(doc.texto[anterior.inicio : anterior.fim]) <= segmentacao.MAX_TOKENS_LEGENDA
+            ):
+                inicio = min(inicio, anterior.inicio)
+
+    # Título registrado no eval set (ex.: "TABELA DE DESCOMPRESSÃO", seguido da
+    # linha de período), quando fica fora do bloco e não é um bloco de título.
+    chave = (tabela["contexto_necessario"].get("titulo_tabela") or "").split(" - ")[0].strip()
+    # se o título já abre o trecho, não procura antes (acharia só menções a ele)
+    if chave and chave.upper() not in doc.texto[inicio : inicio + JANELA_TITULO // 2].upper():
+        janela_inicio = max(0, inicio - JANELA_TITULO)
+        achado = doc.texto[janela_inicio:inicio].upper().rfind(chave.upper())
+        if achado >= 0:
+            pos = doc.texto.rfind("\n", 0, janela_inicio + achado) + 1
+            # nunca atravessa outra tabela (evita título e notas da anterior)
+            if not any(b.tipo == "tabela" and b.inicio < inicio and b.fim > pos for b in blocos):
+                inicio = pos
+    return inicio, fim
+
+
+def recuperar_oracle(pendentes: list[tuple[dict, str]]) -> dict[tuple[str, str], list[dict]]:
+    """Chunks que contêm a tabela-alvo de cada execução, na ordem do documento.
+
+    Se um chunk contém a tabela inteira, só ele (o primeiro, na ordem do
+    documento); senão, todos os que a cobrem. Sem busca vetorial: score None.
+    """
+    with TABELAS.open(encoding="utf-8") as f:
+        tabelas = {t["tabela_id"]: t for t in map(json.loads, filter(str.strip, f))}
+    tok = segmentacao.Tokenizador()
+    documentos: dict[tuple[str, str], extracao.DocumentoExtraido] = {}
+    trechos: dict[tuple[str, str], tuple[int, int]] = {}
+    recuperados = {}
+    for tratamento in sorted({t for _, t in pendentes}):
+        ext = EXTRACAO_DO_TRATAMENTO[tratamento]
+        _, chunks, _ = indexacao.carregar_indice(tratamento)
+        for p, t in pendentes:
+            if t != tratamento:
+                continue
+            tabela = tabelas[p["tabela_id"]]
+            doc_id = tabela["arquivo"]
+            doc = documentos.setdefault((ext, doc_id), extracao.carregar(ext, doc_id))
+            if (p["tabela_id"], ext) not in trechos:
+                trechos[(p["tabela_id"], ext)] = trecho_da_tabela(tabela, doc, tok)
+            inicio, fim = trechos[(p["tabela_id"], ext)]
+            do_doc = sorted((c for c in chunks if c["documento"] == doc_id), key=lambda c: c["inicio"])
+            inteiros = [c for c in do_doc if c["inicio"] <= inicio and c["fim"] >= fim]
+            escolhidos = inteiros[:1] or [c for c in do_doc if c["inicio"] < fim and c["fim"] > inicio]
+            if not escolhidos:
+                raise RuntimeError(f"{p['pergunta_id']}/{t}: nenhum chunk cobre a tabela {p['tabela_id']}")
+            recuperados[(p["pergunta_id"], t)] = [{**c, "score": None} for c in escolhidos]
+    return recuperados
+
+
 def somar_uso(registros: list[dict]) -> dict:
     custos = [r.get("custo_usd") for r in registros]
     return {
@@ -128,8 +224,8 @@ def somar_uso(registros: list[dict]) -> dict:
     }
 
 
-def relatar_custo(saida: Path, rodada: list[dict], info: dict) -> None:
-    """Soma o uso da rodada e do arquivo inteiro; grava em results/custo_coleta.json."""
+def relatar_custo(saida: Path, rodada: list[dict], info: dict, destino: Path = CUSTO) -> None:
+    """Soma o uso da rodada e do arquivo inteiro; grava em `destino`."""
     total = somar_uso(carregar_feitas(saida))
     total["custo_usd_tabela"] = round(
         total["tokens_entrada"] * info["preco_entrada_por_token"]
@@ -137,7 +233,7 @@ def relatar_custo(saida: Path, rodada: list[dict], info: dict) -> None:
         6,
     )
     da_rodada = somar_uso(rodada)
-    CUSTO.write_text(
+    destino.write_text(
         json.dumps(
             {
                 "arquivo": str(saida.relative_to(RAIZ_PROJETO)) if saida.is_relative_to(RAIZ_PROJETO) else str(saida),
@@ -161,7 +257,7 @@ def relatar_custo(saida: Path, rodada: list[dict], info: dict) -> None:
         f"{total['tokens_entrada']:,} tokens de entrada, {total['tokens_saida']:,} de saída, "
         f"US$ {total['custo_usd_informado']:.4f} informado pelo OpenRouter "
         f"(US$ {total['custo_usd_tabela']:.4f} pelo preço de tabela)\n"
-        f"Gravado em {CUSTO.relative_to(RAIZ_PROJETO)}"
+        f"Gravado em {destino.relative_to(RAIZ_PROJETO)}"
     )
 
 
@@ -176,8 +272,11 @@ def main() -> None:
     parser.add_argument("--limite", type=int, help="executa no máximo N execuções pendentes (teste)")
     parser.add_argument("--tratamentos", nargs="+", choices=TRATAMENTOS, default=TRATAMENTOS, type=str.lower)
     parser.add_argument("--modelo", default=geracao.MODELO_GERADOR)
-    parser.add_argument("--saida", type=Path, default=SAIDA_PADRAO)
+    parser.add_argument("--oracle", action="store_true", help="controle com recuperação ideal (só respondíveis)")
+    parser.add_argument("--saida", type=Path, help="padrão: results/respostas.jsonl ou respostas_oracle.jsonl")
     args = parser.parse_args()
+    args.saida = args.saida or (SAIDA_ORACLE if args.oracle else SAIDA_PADRAO)
+    custo = CUSTO_ORACLE if args.oracle else CUSTO
 
     opcoes = dict(geracao.OPCOES)
     try:
@@ -191,13 +290,17 @@ def main() -> None:
         "provedor": info["provedor"],
         "opcoes": opcoes,
         "prompt_sha256": geracao.hash_prompt(),
-        "k": K,
+        "k": "oracle" if args.oracle else K,
     }
+    if args.oracle:
+        condicao["recuperacao"] = "oracle"
 
     PROMPT_DOC.parent.mkdir(parents=True, exist_ok=True)
     PROMPT_DOC.write_text(geracao.documentar_prompt(args.modelo, opcoes, info), encoding="utf-8")
 
     perguntas = carregar_perguntas()
+    if args.oracle:
+        perguntas = [p for p in perguntas if p["conjunto"] == "respondivel"]
     feitas = carregar_feitas(args.saida)
     verificar_condicao(feitas, condicao)
     concluidas = {(r["pergunta_id"], r["tratamento"]) for r in feitas}
@@ -216,11 +319,11 @@ def main() -> None:
         print(f"--limite {args.limite}: executando {len(pendentes)}")
     if not pendentes:
         print("Nada a fazer.")
-        relatar_custo(args.saida, [], info)
+        relatar_custo(args.saida, [], info, custo)
         return
 
-    print("Recuperando contextos ...", flush=True)
-    recuperados = recuperar_pendentes(pendentes, K)
+    print("Recuperando contextos" + (" (oracle: chunks da tabela-alvo)" if args.oracle else "") + " ...", flush=True)
+    recuperados = recuperar_oracle(pendentes) if args.oracle else recuperar_pendentes(pendentes, K)
     contador = geracao.ContadorTokens()
     limite_prompt = info["contexto"] - opcoes["max_tokens"]
     rodada: list[dict] = []
@@ -247,7 +350,7 @@ def main() -> None:
                 "tratamento": t.upper(),
                 "pergunta": p["pergunta"],
                 "chunk_ids": [c["chunk_id"] for c in chunks],
-                "scores": [round(c["score"], 6) for c in chunks],
+                "scores": [None if c["score"] is None else round(c["score"], 6) for c in chunks],
                 "chunks_documento": [c["documento"] for c in chunks],
                 "chunks_paginas": [c["paginas"] for c in chunks],
                 "contexto": contexto,
@@ -283,7 +386,7 @@ def main() -> None:
             )
 
     print(f"\nConcluído: {len(pendentes)} execuções em {formatar_tempo(time.monotonic() - inicio)}. Saída: {args.saida}")
-    relatar_custo(args.saida, rodada, info)
+    relatar_custo(args.saida, rodada, info, custo)
 
 
 if __name__ == "__main__":
