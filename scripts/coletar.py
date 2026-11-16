@@ -34,6 +34,14 @@ Rodar:
     python scripts/coletar.py                  # rodada completa (retoma do ponto)
     python scripts/coletar.py --oracle --limite 4
     python scripts/coletar.py --oracle
+    python scripts/coletar.py --orcamento-tokens 2560   # seleção por orçamento
+
+Seleção por orçamento (--orcamento-tokens N): em vez de k=5, percorre os
+trechos em ordem de similaridade e seleciona cada um que caiba no orçamento de
+N tokens (contados com o tokenizador do bge-m3, campo n_tokens dos índices);
+um trecho que não cabe é descartado e a seleção segue com o próximo. Saída na
+pasta results/orcamento/ (respostas.jsonl e custo_coleta.json), com
+recuperacao = "orcamento".
 """
 
 import argparse
@@ -56,6 +64,9 @@ ARQUIVOS_PERGUNTAS = {
     "nao_respondivel": RAIZ_PROJETO / "eval_set/perguntas_nao_respondiveis.jsonl",
 }
 SAIDA_PADRAO = RAIZ_PROJETO / "results/respostas.jsonl"
+SAIDA_ORCAMENTO = RAIZ_PROJETO / "results/orcamento/respostas.jsonl"
+CUSTO_ORCAMENTO = RAIZ_PROJETO / "results/orcamento/custo_coleta.json"
+ORCAMENTO_PADRAO = 2560  # tokens (5 x 512), quando --orcamento-tokens é usado sem valor
 SAIDA_ORACLE = RAIZ_PROJETO / "results/respostas_oracle.jsonl"
 PROMPT_DOC = RAIZ_PROJETO / "results/prompt_gerador.md"
 CUSTO = RAIZ_PROJETO / "results/custo_coleta.json"
@@ -107,8 +118,13 @@ def verificar_condicao(feitas: list[dict], condicao: dict) -> None:
             )
 
 
-def recuperar_pendentes(pendentes: list[tuple[dict, str]], k: int) -> dict[tuple[str, str], list[dict]]:
-    """Top-k de cada execução pendente; libera o modelo de embeddings ao final."""
+def recuperar_pendentes(
+    pendentes: list[tuple[dict, str]], k: int, orcamento: int | None = None
+) -> dict[tuple[str, str], list[dict]]:
+    """Top-k (ou seleção por orçamento de tokens) de cada execução pendente.
+
+    Libera o modelo de embeddings ao final.
+    """
     modelo = indexacao.carregar_modelo()
     unicas = list({p["pergunta_id"]: p for p, _ in pendentes}.values())
     vetores = dict(
@@ -123,9 +139,12 @@ def recuperar_pendentes(pendentes: list[tuple[dict, str]], k: int) -> dict[tuple
         for p, t in pendentes:
             if t != tratamento:
                 continue
-            recuperados[(p["pergunta_id"], t)] = [
-                {**chunks[i], "score": score} for i, score in indexacao.buscar(matriz, vetores[p["pergunta_id"]], k)
-            ]
+            consulta = vetores[p["pergunta_id"]]
+            if orcamento is None:
+                selecao = indexacao.buscar(matriz, consulta, k)
+            else:
+                selecao = indexacao.buscar_por_orcamento(matriz, consulta, [c["n_tokens"] for c in chunks], orcamento)
+            recuperados[(p["pergunta_id"], t)] = [{**chunks[i], "score": score} for i, score in selecao]
     del modelo
     try:
         import torch
@@ -273,10 +292,20 @@ def main() -> None:
     parser.add_argument("--tratamentos", nargs="+", choices=TRATAMENTOS, default=TRATAMENTOS, type=str.lower)
     parser.add_argument("--modelo", default=geracao.MODELO_GERADOR)
     parser.add_argument("--oracle", action="store_true", help="controle com recuperação ideal (só respondíveis)")
+    parser.add_argument(
+        "--orcamento-tokens", type=int, nargs="?", const=ORCAMENTO_PADRAO, default=None,
+        help=f"seleciona trechos por orçamento de tokens (padrão {ORCAMENTO_PADRAO}) em vez de k={K}",
+    )
     parser.add_argument("--saida", type=Path, help="padrão: results/respostas.jsonl ou respostas_oracle.jsonl")
     args = parser.parse_args()
-    args.saida = args.saida or (SAIDA_ORACLE if args.oracle else SAIDA_PADRAO)
-    custo = CUSTO_ORACLE if args.oracle else CUSTO
+    if args.oracle and args.orcamento_tokens is not None:
+        sys.exit("--oracle e --orcamento-tokens são modos de recuperação distintos; use um só.")
+    if args.oracle:
+        args.saida, custo = args.saida or SAIDA_ORACLE, CUSTO_ORACLE
+    elif args.orcamento_tokens is not None:
+        args.saida, custo = args.saida or SAIDA_ORCAMENTO, CUSTO_ORCAMENTO
+    else:
+        args.saida, custo = args.saida or SAIDA_PADRAO, CUSTO
 
     opcoes = dict(geracao.OPCOES)
     try:
@@ -290,10 +319,13 @@ def main() -> None:
         "provedor": info["provedor"],
         "opcoes": opcoes,
         "prompt_sha256": geracao.hash_prompt(),
-        "k": "oracle" if args.oracle else K,
+        "k": "oracle" if args.oracle else (f"orcamento:{args.orcamento_tokens}" if args.orcamento_tokens else K),
     }
     if args.oracle:
         condicao["recuperacao"] = "oracle"
+    elif args.orcamento_tokens is not None:
+        condicao["recuperacao"] = "orcamento"
+        condicao["orcamento_tokens"] = args.orcamento_tokens
 
     PROMPT_DOC.parent.mkdir(parents=True, exist_ok=True)
     PROMPT_DOC.write_text(geracao.documentar_prompt(args.modelo, opcoes, info), encoding="utf-8")
@@ -323,7 +355,9 @@ def main() -> None:
         return
 
     print("Recuperando contextos" + (" (oracle: chunks da tabela-alvo)" if args.oracle else "") + " ...", flush=True)
-    recuperados = recuperar_oracle(pendentes) if args.oracle else recuperar_pendentes(pendentes, K)
+    recuperados = (
+        recuperar_oracle(pendentes) if args.oracle else recuperar_pendentes(pendentes, K, args.orcamento_tokens)
+    )
     contador = geracao.ContadorTokens()
     limite_prompt = info["contexto"] - opcoes["max_tokens"]
     rodada: list[dict] = []

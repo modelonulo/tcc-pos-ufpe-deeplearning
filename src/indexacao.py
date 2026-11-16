@@ -114,3 +114,25 @@ def buscar(vetores: np.ndarray, consulta: np.ndarray, k: int = 5) -> list[tuple[
     topo = np.argpartition(-scores, k - 1)[:k]
     topo = topo[np.argsort(-scores[topo], kind="stable")]
     return [(int(i), float(scores[i])) for i in topo]
+
+
+def buscar_por_orcamento(
+    vetores: np.ndarray, consulta: np.ndarray, n_tokens: list[int], orcamento: int
+) -> list[tuple[int, float]]:
+    """(posição, score) dos chunks selecionados por orçamento de tokens.
+
+    Percorre todos os chunks em ordem decrescente de similaridade e seleciona
+    cada um que caiba no espaço restante; um chunk que não cabe é descartado e
+    a seleção continua com o próximo, até o fim do ranking. `n_tokens` é o
+    tamanho de cada chunk (campo n_tokens de chunks.jsonl), na ordem de
+    `vetores`.
+    """
+    scores = vetores @ consulta
+    ordem = np.argsort(-scores, kind="stable")
+    selecionados, restante = [], orcamento
+    for i in ordem:
+        if n_tokens[i] <= restante:
+            selecionados.append((int(i), float(scores[i])))
+            restante -= n_tokens[i]
+    return selecionados
+
